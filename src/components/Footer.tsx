@@ -1,15 +1,17 @@
 import React from 'react';
-import { Mail, LifeBuoy } from 'lucide-react';
+import { Mail, LifeBuoy, ExternalLink } from 'lucide-react';
 import { MakeQRLogo } from './MakeQRLogo';
 
 interface FooterProps {
   onNavigate?: (v: 'home' | 'studio' | 'choose-type' | 'my-codes' | 'barcode' | 'pricing' | 'support') => void;
   onOpenScanner?: () => void;
+  showHubLink?: boolean;
 }
 
 const SUPPORT_EMAIL = 'techjr.dhairya@gmail.com';
+const MAKE_HUB_URL = 'https://maketools.web.app';
 
-export const Footer: React.FC<FooterProps> = ({ onNavigate }) => (
+export const Footer: React.FC<FooterProps> = ({ onNavigate, showHubLink = true }) => (
   <footer
     id="site-footer"
     className="mt-12 w-full border-t border-slate-200/80 bg-white/95 dark:border-slate-800/80 dark:bg-slate-900/95 pb-24 lg:pb-6"
@@ -21,6 +23,19 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => (
         </div>
         <span className="text-sm font-extrabold tracking-tight text-slate-900 dark:text-white">MakeQR</span>
       </div>
+
+      {showHubLink && (
+        <a
+          id="footer-make-hub"
+          href={MAKE_HUB_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex items-center gap-1.5 text-sm text-slate-600 hover:text-indigo-600 dark:text-slate-300 dark:hover:text-indigo-300"
+        >
+          More Make tools
+          <ExternalLink className="h-3.5 w-3.5" />
+        </a>
+      )}
 
       <div id="footer-support" className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
         <span className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">

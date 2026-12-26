@@ -1705,7 +1705,7 @@ function MainApp() {
 
       {/* Footer */}
 {!isStandaloneView && (
-      <Footer onNavigate={navigateTo} onOpenScanner={() => setIsScannerOpen(true)} />
+      <Footer onNavigate={navigateTo} onOpenScanner={() => setIsScannerOpen(true)} showHubLink={currentView !== 'expired'} />
 )}
 
       {/* Download / Save Success Modal */}
