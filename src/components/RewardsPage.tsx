@@ -73,7 +73,7 @@ export const RewardsPage: React.FC<Props> = ({ onBack }) => {
         </div>
       </div>
 
-      <div className="mx-auto grid max-w-6xl gap-6 px-4 py-8 sm:px-6 lg:grid-cols-3 lg:px-8">
+      <div className="mx-auto grid max-w-6xl grid-cols-1 gap-6 px-4 py-8 sm:px-6 lg:grid-cols-3 lg:px-8">
         {/* Left / main column */}
         <div className="space-y-6 lg:col-span-2">
           <TierShowcase />

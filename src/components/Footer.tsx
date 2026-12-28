@@ -1,5 +1,6 @@
 import React from 'react';
 import { Mail, LifeBuoy, ExternalLink } from 'lucide-react';
+import { serverUrl } from '../utils/api-auth';
 import { MakeQRLogo } from './MakeQRLogo';
 
 interface FooterProps {
@@ -49,7 +50,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, showHubLink = true }
           Help &amp; FAQ
         </button>
         <a
-          href="/report"
+          href={serverUrl('/report')}
           className="text-slate-600 hover:text-indigo-600 dark:text-slate-300 dark:hover:text-indigo-300"
         >
           Report a QR code

@@ -8,6 +8,8 @@ import { auth } from '../lib/firebase';
 const API_BASE = String((import.meta as any).env?.VITE_API_BASE || '').replace(/\/+$/, '');
 /** Turns a server-relative path like /api/files/x/raw into one that works on the current host. */
 export const apiUrl = (path: string): string => (API_BASE && typeof path === 'string' && path.startsWith('/api/') ? API_BASE + path : path);
+/** Full URL for a page the API server itself serves (e.g. /report): the Render origin on a Firebase-hosted build, otherwise same-origin. */
+export const serverUrl = (path: string): string => (API_BASE ? API_BASE + path : path);
 
 /**
  * Attaches the signed-in user's Firebase ID token to every /api/ request,

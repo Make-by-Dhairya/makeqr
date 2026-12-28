@@ -51,6 +51,7 @@ import confetti from 'canvas-confetti';
 import { exportAllSavedQRsZip } from './utils/export-zip';
 import { ShopProvider } from './context/ShopContext';
 import { NoticeToast } from './components/NoticeToast';
+import { serverUrl } from './utils/api-auth';
 import { 
   Sparkles, 
   Printer, 
@@ -309,6 +310,7 @@ function extractFileIdFromUrl(input: string): string | null {
           'rewards',
           'support',
           'expired',
+          'report',
           'p/',
         ];
         if (!systemPaths.some((p) => cleanPath.startsWith(p)) && !cleanPath.includes('.')) {
@@ -329,6 +331,12 @@ function extractFileIdFromUrl(input: string): string | null {
 
 function parseCurrentRoute(): { view: AppViewMode; fileId: string | null } {
   try {
+    // /report is a server-rendered page: on a Firebase-hosted build it must be opened on the API server, not in the SPA
+    const { pathname, search } = window.location;
+    if (/^\/report(\/|$)/.test(pathname)) {
+      const target = serverUrl(pathname + search);
+      if (target !== pathname + search) window.location.replace(target);
+    }
     const bioParam = new URLSearchParams(window.location.search).get('bio');
     if (bioParam) return { view: 'bio-view', fileId: null };
     const fileId = extractFileIdFromUrl(window.location.href);
