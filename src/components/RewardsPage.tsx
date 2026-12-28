@@ -136,8 +136,8 @@ export const RewardsPage: React.FC<Props> = ({ onBack }) => {
                 const unlocked = isFeatureUnlocked(feat.id);
                 const grant = tierGrant(feat.id);
                 return (
-                  <div key={feat.id} className={`flex items-center justify-between gap-3 rounded-2xl border p-3.5 ${unlocked ? 'border-emerald-200/60 bg-emerald-50/40 dark:border-emerald-800/40 dark:bg-emerald-950/20' : 'border-slate-200/70 bg-white hover:border-amber-300 dark:border-slate-700/70 dark:bg-slate-800/80 dark:hover:border-amber-700'}`}>
-                    <div className="flex min-w-0 items-center gap-3">
+                  <div key={feat.id} className={`flex flex-col gap-2.5 rounded-2xl border p-3.5 sm:flex-row sm:items-center sm:justify-between sm:gap-3 ${unlocked ? 'border-emerald-200/60 bg-emerald-50/40 dark:border-emerald-800/40 dark:bg-emerald-950/20' : 'border-slate-200/70 bg-white hover:border-amber-300 dark:border-slate-700/70 dark:bg-slate-800/80 dark:hover:border-amber-700'}`}>
+                    <div className="flex min-w-0 items-start gap-3 sm:items-center">
                       <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${unlocked ? 'bg-emerald-500 text-white' : 'bg-amber-100 text-amber-600 dark:bg-amber-900/40 dark:text-amber-400'}`}>
                         {unlocked ? <Check className="h-5 w-5" /> : <Lock className="h-4 w-4" />}
                       </div>
@@ -147,9 +147,9 @@ export const RewardsPage: React.FC<Props> = ({ onBack }) => {
                       </div>
                     </div>
                     {unlocked ? (
-                      <span className="shrink-0 rounded-lg bg-emerald-50 px-2 py-1 text-xs font-bold text-emerald-600 dark:bg-emerald-950/60 dark:text-emerald-400">{grant ? `Included with ${grant.name}` : 'Active'}</span>
+                      <span className="ml-[3.25rem] w-fit shrink-0 rounded-lg bg-emerald-50 px-2 py-1 text-xs font-bold sm:ml-0 text-emerald-600 dark:bg-emerald-950/60 dark:text-emerald-400">{grant ? `Included with ${grant.name}` : 'Active'}</span>
                     ) : (
-                      <button type="button" onClick={() => unlock(feat.id, feat.cost)} className="inline-flex shrink-0 items-center gap-1 rounded-xl bg-amber-500 px-3 py-1.5 text-xs font-bold text-white shadow-xs hover:bg-amber-600 cursor-pointer">
+                      <button type="button" onClick={() => unlock(feat.id, feat.cost)} className="ml-[3.25rem] inline-flex w-fit shrink-0 items-center gap-1 rounded-xl bg-amber-500 px-3 py-1.5 text-xs font-bold text-white shadow-xs hover:bg-amber-600 cursor-pointer sm:ml-0">
                         <QrCode className="h-3 w-3" /> {feat.cost}
                       </button>
                     )}
