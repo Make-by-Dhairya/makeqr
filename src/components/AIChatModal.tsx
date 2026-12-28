@@ -125,6 +125,37 @@ const PROMPT_SUGGESTIONS: Record<AIRoleId, string[]> = {
   ],
 };
 
+/** Minimal markdown: **bold**, `code`, and "- " / "* " bullet lines. No raw HTML is ever injected. */
+const renderInline = (text: string): React.ReactNode[] =>
+  text.split(/(\*\*[^*]+\*\*|`[^`]+`)/g).filter(Boolean).map((part, i) => {
+    if (part.startsWith('**') && part.endsWith('**') && part.length > 4) return <strong key={i} className="font-bold">{part.slice(2, -2)}</strong>;
+    if (part.startsWith('`') && part.endsWith('`') && part.length > 2) return <code key={i} className="rounded bg-black/10 px-1 py-0.5 font-mono text-[0.85em] dark:bg-white/10">{part.slice(1, -1)}</code>;
+    return <React.Fragment key={i}>{part}</React.Fragment>;
+  });
+
+const MessageText: React.FC<{ text: string }> = ({ text }) => {
+  const blocks: React.ReactNode[] = [];
+  let bullets: string[] = [];
+  const flush = () => {
+    if (bullets.length) {
+      blocks.push(
+        <ul key={`ul-${blocks.length}`} className="my-1.5 list-disc space-y-1 pl-5">
+          {bullets.map((b, i) => <li key={i}>{renderInline(b)}</li>)}
+        </ul>
+      );
+      bullets = [];
+    }
+  };
+  text.split('\n').forEach((line) => {
+    const m = line.match(/^\s*[-*]\s+(.*)$/);
+    if (m) { bullets.push(m[1]); return; }
+    flush();
+    if (line.trim()) blocks.push(<p key={`p-${blocks.length}`} className="my-1.5 first:mt-0 last:mb-0">{renderInline(line)}</p>);
+  });
+  flush();
+  return <>{blocks}</>;
+};
+
 export const AIChatModal: React.FC<AIChatModalProps> = ({
   isOpen,
   onClose,
@@ -324,32 +355,32 @@ How can I help you today? Ask a question below or pick a quick suggestion!`,
   const activeRoleConfig = ROLES.find((r) => r.id === currentRole) || ROLES[0];
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 p-3 sm:p-4 backdrop-blur-xs animate-in fade-in duration-200">
-      <div className="relative flex h-[90dvh] max-h-[820px] w-full max-w-4xl flex-col rounded-2xl border border-slate-200/80 bg-white shadow-2xl dark:border-slate-800 dark:bg-slate-900 overflow-hidden">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 p-0 sm:p-4 backdrop-blur-xs animate-in fade-in duration-200">
+      <div className="relative flex h-[100dvh] w-full max-w-4xl flex-col overflow-hidden border-0 sm:h-[90dvh] sm:max-h-[820px] sm:rounded-2xl sm:border border-slate-200/80 bg-white shadow-2xl dark:border-slate-800 dark:bg-slate-900">
         
         {/* Top Header */}
-        <div className="flex flex-wrap items-center justify-between border-b border-slate-200 px-4 py-3 sm:px-6 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/80">
-          <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-tr from-indigo-600 to-violet-600 text-white shadow-md">
+        <div className="flex items-center justify-between gap-2 border-b border-slate-200 px-3 py-2.5 sm:px-6 sm:py-3 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/80">
+          <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-tr from-indigo-600 to-violet-600 text-white shadow-md">
               <Bot className="h-5 w-5" />
             </div>
-            <div>
+            <div className="min-w-0">
               <div className="flex items-center gap-2">
-                <h3 className="font-extrabold text-base sm:text-lg text-slate-900 dark:text-white">
-                  MakeQR AI Assistant & Places
+                <h3 className="truncate font-extrabold text-base sm:text-lg text-slate-900 dark:text-white">
+                  <span className="sm:hidden">MakeQR AI</span><span className="hidden sm:inline">MakeQR AI Assistant</span>
                 </h3>
-                <span className="inline-flex items-center gap-1 rounded-full bg-indigo-100 dark:bg-indigo-950/80 px-2 py-0.5 text-[10px] font-bold text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800">
+                <span className="hidden shrink-0 items-center gap-1 rounded-full bg-indigo-100 dark:bg-indigo-950/80 px-2 py-0.5 sm:inline-flex text-[10px] font-bold text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800">
                   <Sparkles className="h-2.5 w-2.5" />
                   Gemini Grounded
                 </span>
               </div>
-              <p className="text-xs text-slate-500 dark:text-slate-400">
-                Multi-turn conversation with Google Maps real-time place grounding
+              <p className="truncate text-xs text-slate-500 dark:text-slate-400">
+                Chat with Google Maps place grounding
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-1.5 mt-2 sm:mt-0">
+          <div className="flex shrink-0 items-center gap-1">
             {/* Clear History Button */}
             <button
               type="button"
@@ -374,9 +405,9 @@ How can I help you today? Ask a question below or pick a quick suggestion!`,
         </div>
 
         {/* Role Selector Bar */}
-        <div className="border-b border-slate-200 bg-white px-4 py-2.5 sm:px-6 dark:border-slate-800 dark:bg-slate-900/50">
-          <div className="flex items-center justify-between gap-2 mb-2">
-            <span className="text-[11px] font-bold tracking-wider uppercase text-slate-500 dark:text-slate-400">
+        <div className="border-b border-slate-200 bg-white px-3 py-2 sm:px-6 sm:py-2.5 dark:border-slate-800 dark:bg-slate-900/50">
+          <div className={`mb-2 items-center justify-between gap-2 sm:flex ${currentRole === 'places' ? 'flex' : 'hidden'}`}>
+            <span className="hidden text-[11px] font-bold tracking-wider uppercase sm:inline text-slate-500 dark:text-slate-400">
               Active Gemini Specialist:
             </span>
             {currentRole === 'places' && (
@@ -408,7 +439,7 @@ How can I help you today? Ask a question below or pick a quick suggestion!`,
           )}
 
           {/* 4 Specialized Roles */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+          <div className="-mx-3 flex gap-2 overflow-x-auto px-3 pb-0.5 sm:mx-0 sm:grid sm:grid-cols-4 sm:overflow-visible sm:px-0 sm:pb-0">
             {ROLES.map((role) => {
               const Icon = role.icon;
               const isSelected = currentRole === role.id;
@@ -417,7 +448,7 @@ How can I help you today? Ask a question below or pick a quick suggestion!`,
                   key={role.id}
                   type="button"
                   onClick={() => setCurrentRole(role.id)}
-                  className={`flex items-center gap-2 p-2 rounded-xl border text-left transition-all cursor-pointer ${
+                  className={`flex shrink-0 items-center gap-2 rounded-xl border p-1.5 pr-3 text-left transition-all cursor-pointer sm:p-2 sm:pr-2 ${
                     isSelected
                       ? 'border-indigo-600 bg-indigo-50/80 dark:border-indigo-500 dark:bg-indigo-950/40 shadow-xs ring-1 ring-indigo-500'
                       : 'border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800/60'
@@ -434,11 +465,11 @@ How can I help you today? Ask a question below or pick a quick suggestion!`,
                   </div>
                   <div className="min-w-0">
                     <div className="flex items-center gap-1">
-                      <span className="text-xs font-bold truncate text-slate-900 dark:text-white">
+                      <span className="whitespace-nowrap text-xs font-bold text-slate-900 dark:text-white sm:truncate">
                         {role.name}
                       </span>
                     </div>
-                    <span className="text-[10px] text-slate-500 dark:text-slate-400 font-mono block truncate">
+                    <span className="hidden text-[10px] text-slate-500 dark:text-slate-400 font-mono truncate sm:block">
                       {role.model}
                     </span>
                   </div>
@@ -449,22 +480,22 @@ How can I help you today? Ask a question below or pick a quick suggestion!`,
         </div>
 
         {/* Messages Scrollable Thread */}
-        <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4">
+        <div className="flex-1 space-y-3 overflow-y-auto p-3 sm:space-y-4 sm:p-6">
           {messages.map((msg) => {
             const isUser = msg.role === 'user';
             return (
               <div
                 key={msg.id}
-                className={`flex gap-3 ${isUser ? 'justify-end' : 'justify-start'}`}
+                className={`flex gap-2 sm:gap-3 ${isUser ? 'justify-end' : 'justify-start'}`}
               >
                 {!isUser && (
-                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-indigo-100 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 mt-1">
+                  <div className="mt-1 hidden h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-indigo-100 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 sm:flex">
                     <Bot className="h-4 w-4" />
                   </div>
                 )}
 
                 <div
-                  className={`max-w-[85%] sm:max-w-[78%] rounded-2xl p-4 text-sm leading-relaxed shadow-xs ${
+                  className={`max-w-[94%] rounded-2xl p-3 text-sm leading-relaxed shadow-xs sm:max-w-[78%] sm:p-4 ${
                     isUser
                       ? 'bg-indigo-600 text-white rounded-tr-xs'
                       : msg.isError
@@ -509,8 +540,8 @@ How can I help you today? Ask a question below or pick a quick suggestion!`,
                   )}
 
                   {/* Message Body with simple markdown-like rendering */}
-                  <div className="whitespace-pre-wrap leading-relaxed break-words font-sans">
-                    {msg.content}
+                  <div className="leading-relaxed break-words font-sans">
+                    {isUser ? <span className="whitespace-pre-wrap">{msg.content}</span> : <MessageText text={msg.content} />}
                   </div>
 
                   {/* Google Maps Grounded Places Display (MANDATORY REQUIREMENT) */}
@@ -595,7 +626,7 @@ How can I help you today? Ask a question below or pick a quick suggestion!`,
                 </div>
 
                 {isUser && (
-                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-slate-200 text-slate-700 dark:bg-slate-700 dark:text-slate-200 mt-1">
+                  <div className="mt-1 hidden h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-slate-200 text-slate-700 dark:bg-slate-700 dark:text-slate-200 sm:flex">
                     <User className="h-4 w-4" />
                   </div>
                 )}
@@ -625,9 +656,9 @@ How can I help you today? Ask a question below or pick a quick suggestion!`,
         </div>
 
         {/* Suggestion Prompt Chips */}
-        <div className="border-t border-slate-200 bg-slate-50/60 px-4 py-2 sm:px-6 dark:border-slate-800 dark:bg-slate-900/50">
+        <div className="border-t border-slate-200 bg-slate-50/60 px-3 py-1.5 sm:px-6 sm:py-2 dark:border-slate-800 dark:bg-slate-900/50">
           <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none">
-            <span className="text-[11px] font-bold text-slate-400 whitespace-nowrap">
+            <span className="hidden whitespace-nowrap text-[11px] font-bold text-slate-400 sm:inline">
               Suggestions:
             </span>
             {(PROMPT_SUGGESTIONS[currentRole] || []).map((prompt, idx) => (
@@ -645,7 +676,7 @@ How can I help you today? Ask a question below or pick a quick suggestion!`,
         </div>
 
         {/* Input Bar */}
-        <div className="border-t border-slate-200 bg-white p-3 sm:p-4 dark:border-slate-800 dark:bg-slate-900">
+        <div className="border-t border-slate-200 bg-white p-2.5 sm:p-4 dark:border-slate-800 dark:bg-slate-900">
           <form
             onSubmit={(e) => {
               e.preventDefault();
@@ -666,12 +697,12 @@ How can I help you today? Ask a question below or pick a quick suggestion!`,
                 }}
                 placeholder={
                   currentRole === 'places'
-                    ? 'Search real venues, cafes, landmarks for Google Maps QR (e.g. "Best bakeries in Brooklyn")...'
+                    ? 'Find a place (e.g. "Best bakeries in Brooklyn")...'
                     : currentRole === 'fast'
-                    ? 'Ask for punchy CTAs or slogans (e.g. "5 frame titles for Wi-Fi QR")...'
+                    ? 'Ask for slogans (e.g. "5 Wi-Fi QR frame titles")...'
                     : currentRole === 'architect'
-                    ? 'Ask technical questions (e.g. "Calculate QR dimensions for 3-meter scan distance")...'
-                    : 'Ask anything about QR styling, scannability, conversion, or ideas...'
+                    ? 'Ask a technical question (e.g. QR size for 3 m)...'
+                    : 'Ask about QR styling, scanning or ideas...'
                 }
                 rows={2}
                 className="w-full resize-none rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs sm:text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-800/90 dark:text-white dark:focus:border-indigo-500"
@@ -688,7 +719,7 @@ How can I help you today? Ask a question below or pick a quick suggestion!`,
             </button>
           </form>
 
-          <div className="mt-2 flex items-center justify-between text-[11px] text-slate-400">
+          <div className="mt-2 hidden items-center justify-between text-[11px] text-slate-400 sm:flex">
             <span>
               Press <kbd className="font-mono bg-slate-100 dark:bg-slate-800 px-1 py-0.5 rounded text-[10px]">Enter</kbd> to send, <kbd className="font-mono bg-slate-100 dark:bg-slate-800 px-1 py-0.5 rounded text-[10px]">Shift+Enter</kbd> for new line
             </span>
