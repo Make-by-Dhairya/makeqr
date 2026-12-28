@@ -48,13 +48,46 @@ export const TierShowcase: React.FC = () => {
 
       {/* Prestige */}
       <div className="rounded-2xl border border-rose-200/70 bg-rose-50/60 p-4 dark:border-rose-900/40 dark:bg-rose-950/20">
-        <div className="mb-1 flex flex-wrap items-center gap-2">
-          <h3 className="text-sm font-black text-slate-900 dark:text-white">Prestige ★ <span className="font-semibold text-slate-500">(beyond Shogun VIP)</span></h3>
-          <span className="flex items-center gap-0.5 text-rose-600 dark:text-rose-400">{prestige.stars > 0 ? Array.from({ length: prestige.stars }).map((_, i) => <Star key={i} className="h-3.5 w-3.5 fill-current" />) : <span className="text-[11px] font-bold">No stars yet</span>}</span>
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0">
+            <h3 className="text-sm font-black text-slate-900 dark:text-white">Prestige</h3>
+            <p className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Beyond Shogun VIP</p>
+          </div>
+          <span className="shrink-0 rounded-full bg-rose-100 px-2.5 py-1 text-xs font-black text-rose-700 dark:bg-rose-900/40 dark:text-rose-300">{prestige.stars} / 10</span>
         </div>
-        <p className="text-xs text-slate-600 dark:text-slate-300">
-          Once you are Shogun VIP, every <b>2,000 more lifetime QRoins</b> earns a Prestige star, up to 10 ★ (first star at 4,000). Each star gives <b>2% off everything in the QRoin Shop</b> (up to 20%) and shows next to your Shogun badge and on the leaderboard.
-          {' '}{prestige.stars >= 10 ? 'You have the maximum 10 stars!' : lifetimeCoins >= 2000 ? <>You have <b>{prestige.stars} ★</b> ({prestige.discount}% off). <b>{prestige.toNext} more QRoins</b> for your next star.</> : <>Reach Shogun VIP at 2,000, then your first star comes at 4,000.</>}
+
+        <div className="mt-3 grid grid-cols-10 gap-1" role="img" aria-label={`${prestige.stars} of 10 Prestige stars`}>
+          {Array.from({ length: 10 }).map((_, i) => (
+            <Star
+              key={i}
+              className={`mx-auto h-4 w-4 ${i < prestige.stars ? 'fill-rose-500 text-rose-500 dark:fill-rose-400 dark:text-rose-400' : 'text-rose-200 dark:text-rose-900/70'}`}
+            />
+          ))}
+        </div>
+
+        <div className="mt-3 grid grid-cols-3 gap-2 text-center">
+          <div className="min-w-0 rounded-xl bg-white/70 px-2 py-2 dark:bg-slate-900/40">
+            <div className="text-sm font-black text-slate-900 dark:text-white">{prestige.discount}%</div>
+            <div className="text-[10px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Discount</div>
+          </div>
+          <div className="min-w-0 rounded-xl bg-white/70 px-2 py-2 dark:bg-slate-900/40">
+            <div className="text-sm font-black text-slate-900 dark:text-white">2%</div>
+            <div className="text-[10px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Per star</div>
+          </div>
+          <div className="min-w-0 rounded-xl bg-white/70 px-2 py-2 dark:bg-slate-900/40">
+            <div className="truncate text-sm font-black text-slate-900 dark:text-white">
+              {prestige.stars >= 10 ? 'Max' : lifetimeCoins >= 2000 ? prestige.toNext.toLocaleString() : '4,000'}
+            </div>
+            <div className="text-[10px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+              {prestige.stars >= 10 ? 'All earned' : lifetimeCoins >= 2000 ? 'To next star' : 'First star at'}
+            </div>
+          </div>
+        </div>
+
+        <p className="mt-3 text-xs text-slate-600 dark:text-slate-300">
+          {lifetimeCoins >= 2000
+            ? 'Earn a star for every 2,000 lifetime QRoins beyond Shogun VIP. Stars show next to your badge and on the leaderboard.'
+            : 'Reach Shogun VIP at 2,000 lifetime QRoins, then earn a star for every 2,000 more (first star at 4,000).'}
         </p>
       </div>
 
