@@ -42,6 +42,13 @@ export function initCloud(): boolean {
 
 export const cloudEnabled = () => db !== null;
 
+/** Reads the Make admin portal's key document (make_config/SITE). Null when not in cloud mode or the doc is missing. */
+export async function readSiteConfig(): Promise<Record<string, unknown> | null> {
+  if (!db) return null;
+  const snap = await db.collection('make_config').doc('SITE').get();
+  return snap.exists ? (snap.data() as Record<string, unknown>) : null;
+}
+
 /** Verifies a Firebase ID token from an `Authorization: Bearer <token>` header. */
 export async function verifyToken(header?: string): Promise<{ uid: string; email?: string } | null> {
   if (!db) return null;

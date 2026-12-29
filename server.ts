@@ -3,6 +3,7 @@ import path from 'path';
 import fs from 'fs';
 import { createServer as createViteServer } from 'vite';
 import { GoogleGenAI } from '@google/genai';
+import { createSiteConfig } from './siteConfig';
 import * as store from './store';
 import crypto from 'crypto';
 import compression from 'compression';
@@ -10,6 +11,8 @@ import compression from 'compression';
 // Load server-only secrets (e.g. GEMINI_API_KEY) from .env when present.
 try { (process as any).loadEnvFile?.('.env'); } catch { /* no .env file */ }
 const CLOUD = store.initCloud(); // Firestore persistence (needs FIREBASE_SERVICE_ACCOUNT)
+// API keys from the Make admin portal (make_config/SITE), falling back to env vars of the same name.
+const siteConfig = createSiteConfig(() => store.readSiteConfig());
  
 interface DynamicLinkRecord {
   id: string;
@@ -417,18 +420,25 @@ function sanitizePage(b: any) {
 loadPublicFiles();
 seedVerifiedAssets();
  
-// Lazy Gemini AI Client initialization
+// Lazy Gemini AI Client: rebuilt whenever the key (portal or env) changes.
+let geminiClient: GoogleGenAI | null = null;
+let geminiKeyInUse = '';
+siteConfig.onChange((name) => { if (name === 'GEMINI_API_KEY') { geminiClient = null; geminiKeyInUse = ''; } });
 function getGeminiClient(): GoogleGenAI | null {
-  const key = process.env.GEMINI_API_KEY;
+  const key = siteConfig.getKey('GEMINI_API_KEY');
   if (!key) return null;
-  return new GoogleGenAI({
-    apiKey: key,
-    httpOptions: {
-      headers: {
-        'User-Agent': 'aistudio-build',
+  if (!geminiClient || key !== geminiKeyInUse) {
+    geminiClient = new GoogleGenAI({
+      apiKey: key,
+      httpOptions: {
+        headers: {
+          'User-Agent': 'aistudio-build',
+        },
       },
-    },
-  });
+    });
+    geminiKeyInUse = key;
+  }
+  return geminiClient;
 }
  
 // ---------- Security helpers ----------
@@ -547,7 +557,7 @@ function destinationProblem(raw: string, selfHost = '', selfPath = '', lenient =
 
 /** Optional Google Safe Browsing check (set SAFE_BROWSING_API_KEY; free tier is plenty). Fails open. */
 async function safeBrowsingFlagged(urls: string[]): Promise<boolean> {
-  const key = process.env.SAFE_BROWSING_API_KEY;
+  const key = siteConfig.getKey('SAFE_BROWSING_API_KEY');
   const list = urls.map((u) => u.trim()).filter((u) => u && !u.startsWith('/') && (/^https?:\/\//i.test(u) || !/^[a-z][a-z0-9+.-]*:/i.test(u)));
   if (!key || !list.length) return false;
   try {
@@ -622,6 +632,7 @@ const saveReports = () => { try { fs.writeFileSync(REPORTS_FILE, JSON.stringify(
 const AUTO_DISABLE_REPORTS = Math.max(2, Number(process.env.REPORT_AUTO_DISABLE) || 5);
 
 async function startServer() {
+  await siteConfig.start();
   if (CLOUD) {
     try {
       const { links, files, scans, pages } = await store.loadAll();
@@ -649,6 +660,12 @@ async function startServer() {
   });
   app.get('/health', (req, res) => {
     res.json({ status: 'ok' });
+  });
+  // Which source each managed key comes from ("portal" | "env" | "missing"). Never returns or logs key values.
+  app.get('/api/config-status', rateLimit(30), async (req, res) => {
+    await siteConfig.reloadThrottled();
+    res.set('Cache-Control', 'no-store');
+    res.json({ keys: siteConfig.status() });
   });
 
   // CORS: lets the Firebase-hosted site (makeqr.web.app) call this API directly from the browser.
