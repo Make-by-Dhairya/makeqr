@@ -42,10 +42,10 @@ export function initCloud(): boolean {
 
 export const cloudEnabled = () => db !== null;
 
-/** Reads the Make admin portal's key document (make_config/SITE). Null when not in cloud mode or the doc is missing. */
+/** Reads the Make admin portal's key document (make_config/makeqr). Null when not in cloud mode or the doc is missing. */
 export async function readSiteConfig(): Promise<Record<string, unknown> | null> {
   if (!db) return null;
-  const snap = await db.collection('make_config').doc('SITE').get();
+  const snap = await db.collection('make_config').doc('makeqr').get();
   return snap.exists ? (snap.data() as Record<string, unknown>) : null;
 }
 

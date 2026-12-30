@@ -1,7 +1,7 @@
 /**
  * Keys managed from the Make admin portal.
  *
- * The portal writes Firestore document make_config/SITE (project makebytechd) as
+ * The portal writes Firestore document make_config/makeqr (project makebytechd) as
  *   { KEY_NAME: { value, updatedAt }, _meta: ... }
  * The server reads it with the Admin SDK (FIREBASE_SERVICE_ACCOUNT), ignores fields
  * starting with "_", and falls back to the environment variable of the same name.
@@ -60,7 +60,7 @@ export function createSiteConfig(read: ConfigReader, env: NodeJS.ProcessEnv = pr
           doc = await read();
         } catch {
           // Keep the last good values; never include the error detail (it could echo document content).
-          console.warn('[site-config] could not read make_config/SITE; keeping previous values.');
+          console.warn('[site-config] could not read make_config/makeqr; keeping previous values.');
           return;
         }
         // Only the managed key names are read, so fields starting with "_" (e.g. _meta) are ignored by construction.

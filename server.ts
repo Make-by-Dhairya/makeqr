@@ -11,7 +11,7 @@ import compression from 'compression';
 // Load server-only secrets (e.g. GEMINI_API_KEY) from .env when present.
 try { (process as any).loadEnvFile?.('.env'); } catch { /* no .env file */ }
 const CLOUD = store.initCloud(); // Firestore persistence (needs FIREBASE_SERVICE_ACCOUNT)
-// API keys from the Make admin portal (make_config/SITE), falling back to env vars of the same name.
+// API keys from the Make admin portal (make_config/makeqr), falling back to env vars of the same name.
 const siteConfig = createSiteConfig(() => store.readSiteConfig());
  
 interface DynamicLinkRecord {
